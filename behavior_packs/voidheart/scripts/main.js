@@ -154,6 +154,13 @@ system.runInterval(() => {
     if (energy < MAX_ENERGY) {
       player.setDynamicProperty(ENERGY_PROPERTY, Math.min(MAX_ENERGY, energy + 5));
     }
+
+    const currentEnergy = getEnergy(player);
+    const filled = Math.floor(currentEnergy / 10);
+    const bar = "§d" + "▰".repeat(filled) + "§8" + "▱".repeat(10 - filled);
+    try {
+      player.onScreenDisplay.setActionBar("§5VOIDHEART §r" + bar + " §f" + currentEnergy + "/" + MAX_ENERGY);
+    } catch {}
   }
 }, 20);
 
