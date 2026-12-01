@@ -30,15 +30,18 @@ function spendEnergy(player, amount, skillName) {
   return true;
 }
 
-function useCooldown(player, key, ticks) {
+function cooldownReady(player, key) {
   const id = player.id + ":" + key;
   const until = skillCooldowns.get(id) ?? 0;
   if (system.currentTick < until) {
     player.sendMessage("§d[VOIDHEART] §7สกิลนี้ยังอยู่ในช่วงพักฟื้น");
     return false;
   }
-  skillCooldowns.set(id, system.currentTick + ticks);
   return true;
+}
+
+function startCooldown(player, key, ticks) {
+  skillCooldowns.set(player.id + ":" + key, system.currentTick + ticks);
 }
 
 function playCoreBurst(player) {
@@ -74,8 +77,9 @@ function spawnAwakeningAura(player) {
 function useBurst(event) {
   const player = event.source;
   if (!player || player.typeId !== "minecraft:player") return;
-  if (!useCooldown(player, "burst", 20 * 5)) return;
+  if (!cooldownReady(player, "burst")) return;
   if (!spendEnergy(player, ENERGY_COSTS.burst, "Voidheart Burst")) return;
+  startCooldown(player, "burst", 20 * 5);
 
   const targets = player.dimension.getEntities({
     location: player.location,
@@ -96,8 +100,9 @@ function useBurst(event) {
 function useShield(event) {
   const player = event.source;
   if (!player || player.typeId !== "minecraft:player") return;
-  if (!useCooldown(player, "shield", 20 * 8)) return;
+  if (!cooldownReady(player, "shield")) return;
   if (!spendEnergy(player, ENERGY_COSTS.shield, "Amethyst Shield")) return;
+  startCooldown(player, "shield", 20 * 8);
 
   player.addEffect("minecraft:resistance", 20 * 12, { amplifier: 1, showParticles: true });
   player.addEffect("minecraft:absorption", 20 * 12, { amplifier: 1, showParticles: true });
@@ -108,8 +113,9 @@ function useShield(event) {
 function useAwakening(event) {
   const player = event.source;
   if (!player || player.typeId !== "minecraft:player") return;
-  if (!useCooldown(player, "awakening", 20 * 20)) return;
+  if (!cooldownReady(player, "awakening")) return;
   if (!spendEnergy(player, ENERGY_COSTS.awakening, "Voidheart Awakening")) return;
+  startCooldown(player, "awakening", 20 * 20);
 
   player.addEffect("minecraft:speed", 20 * 15, { amplifier: 2, showParticles: true });
   player.addEffect("minecraft:strength", 20 * 15, { amplifier: 1, showParticles: true });
