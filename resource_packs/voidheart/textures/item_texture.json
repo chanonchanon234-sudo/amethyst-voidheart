@@ -4,6 +4,15 @@
   "texture_data": {
     "voidheart_core": {
       "textures": "textures/items/voidheart_core"
+    },
+    "voidheart_burst": {
+      "textures": "textures/items/voidheart_core"
+    },
+    "amethyst_shield": {
+      "textures": "textures/items/voidheart_core"
+    },
+    "voidheart_awakening": {
+      "textures": "textures/items/voidheart_core"
     }
   }
 }
