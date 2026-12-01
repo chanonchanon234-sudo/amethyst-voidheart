@@ -1,11 +1,13 @@
 import { system, world } from "@minecraft/server";
 
-const CORE_COMPONENT_ID = "voidheart:activate_core";
 const ENERGY_PROPERTY = "voidheart:energy";
 const MAX_ENERGY = 100;
-const ENERGY_COST = 25;
-const REGEN_PER_SECOND = 5;
-const REGEN_INTERVAL_TICKS = 20;
+const ENERGY_COSTS = {
+  burst: 20,
+  shield: 30,
+  awakening: 60
+};
+const skillCooldowns = new Map();
 
 function getEnergy(player) {
   const stored = player.getDynamicProperty(ENERGY_PROPERTY);
@@ -16,61 +18,109 @@ function getEnergy(player) {
   return Math.max(0, Math.min(MAX_ENERGY, stored));
 }
 
-function activateVoidheart(event) {
+function spendEnergy(player, amount, skillName) {
+  const energy = getEnergy(player);
+  if (energy < amount) {
+    player.sendMessage(`§d[VOIDHEART] §cพลังงานไม่พอสำหรับ ${skillName} §7(${energy}/${MAX_ENERGY})`);
+    return false;
+  }
+  player.setDynamicProperty(ENERGY_PROPERTY, energy - amount);
+  player.sendMessage(`§d[VOIDHEART] §f${skillName} §7พลังงานคงเหลือ ${energy - amount}/${MAX_ENERGY}`);
+  return true;
+}
+
+function useCooldown(player, key, ticks) {
+  const id = player.id + ":" + key;
+  const until = skillCooldowns.get(id) ?? 0;
+  if (system.currentTick < until) {
+    player.sendMessage("§d[VOIDHEART] §7สกิลนี้ยังอยู่ในช่วงพักฟื้น");
+    return false;
+  }
+  skillCooldowns.set(id, system.currentTick + ticks);
+  return true;
+}
+
+function playCoreBurst(player) {
+  const p = player.location;
+  player.dimension.spawnParticle("minecraft:totem_particle", { x: p.x, y: p.y + 1, z: p.z });
+  player.playSound("random.orb", { volume: 1, pitch: 0.8 });
+}
+
+function useBurst(event) {
   const player = event.source;
   if (!player || player.typeId !== "minecraft:player") return;
+  if (!useCooldown(player, "burst", 20 * 5)) return;
+  if (!spendEnergy(player, ENERGY_COSTS.burst, "Voidheart Burst")) return;
 
-  const energy = getEnergy(player);
-  if (energy < ENERGY_COST) {
-    player.sendMessage(
-      `§d[VOIDHEART] §cพลังงานไม่เพียงพอ §7(${energy}/${MAX_ENERGY})`
-    );
-    return;
+  const targets = player.dimension.getEntities({
+    location: player.location,
+    maxDistance: 6,
+    families: ["monster"]
+  });
+  for (const target of targets) {
+    if (target.id === player.id) continue;
+    try {
+      target.addEffect("minecraft:slowness", 20 * 5, { amplifier: 1, showParticles: true });
+      target.addEffect("minecraft:weakness", 20 * 5, { amplifier: 0, showParticles: true });
+    } catch {}
   }
+  playCoreBurst(player);
+  player.sendMessage("§d✦ VOIDHEART BURST §f— คลื่นคริสตัลถูกปลดปล่อย!");
+}
 
-  const remaining = energy - ENERGY_COST;
-  player.setDynamicProperty(ENERGY_PROPERTY, remaining);
+function useShield(event) {
+  const player = event.source;
+  if (!player || player.typeId !== "minecraft:player") return;
+  if (!useCooldown(player, "shield", 20 * 8)) return;
+  if (!spendEnergy(player, ENERGY_COSTS.shield, "Amethyst Shield")) return;
 
-  player.addEffect("minecraft:speed", 20 * 8, {
-    amplifier: 1,
-    showParticles: true
-  });
-  player.addEffect("minecraft:resistance", 20 * 5, {
-    amplifier: 0,
-    showParticles: true
-  });
+  player.addEffect("minecraft:resistance", 20 * 12, { amplifier: 1, showParticles: true });
+  player.addEffect("minecraft:absorption", 20 * 12, { amplifier: 1, showParticles: true });
+  playCoreBurst(player);
+  player.sendMessage("§5✧ AMETHYST SHIELD §f— เกราะคริสตัลปกป้องคุณแล้ว!");
+}
 
-  const location = player.location;
-  player.dimension.spawnParticle("minecraft:totem_particle", {
-    x: location.x,
-    y: location.y + 1,
-    z: location.z
-  });
-  player.playSound("random.orb", {
-    volume: 0.8,
-    pitch: 1.2
-  });
+function useAwakening(event) {
+  const player = event.source;
+  if (!player || player.typeId !== "minecraft:player") return;
+  if (!useCooldown(player, "awakening", 20 * 20)) return;
+  if (!spendEnergy(player, ENERGY_COSTS.awakening, "Voidheart Awakening")) return;
 
-  player.sendMessage(
-    `§d✦ AMETHYST VOIDHEART §f— ปลดปล่อยพลังแล้ว §7พลังงาน: ${remaining}/${MAX_ENERGY}`
-  );
+  player.addEffect("minecraft:speed", 20 * 15, { amplifier: 2, showParticles: true });
+  player.addEffect("minecraft:strength", 20 * 15, { amplifier: 1, showParticles: true });
+  player.addEffect("minecraft:resistance", 20 * 15, { amplifier: 1, showParticles: true });
+  playCoreBurst(player);
+  player.sendMessage("§d✦ VOIDHEART AWAKENING §f— สถานะตื่นรู้เริ่มทำงาน!");
 }
 
 system.beforeEvents.startup.subscribe((event) => {
-  event.itemComponentRegistry.registerCustomComponent(CORE_COMPONENT_ID, {
-    onUse: activateVoidheart
+  const registry = event.itemComponentRegistry;
+  registry.registerCustomComponent("voidheart:activate_core", {
+    onUse(event) {
+      const player = event.source;
+      if (!player || player.typeId !== "minecraft:player") return;
+      const energy = getEnergy(player);
+      if (energy < 25) {
+        player.sendMessage(`§d[VOIDHEART] §cพลังงานไม่เพียงพอ §7(${energy}/${MAX_ENERGY})`);
+        return;
+      }
+      player.setDynamicProperty(ENERGY_PROPERTY, energy - 25);
+      player.addEffect("minecraft:speed", 20 * 8, { amplifier: 1, showParticles: true });
+      player.addEffect("minecraft:resistance", 20 * 5, { amplifier: 0, showParticles: true });
+      playCoreBurst(player);
+      player.sendMessage(`§d✦ AMETHYST VOIDHEART §f— แกนคริสตัลตอบสนองแล้ว §7พลังงาน ${energy - 25}/${MAX_ENERGY}`);
+    }
   });
+  registry.registerCustomComponent("voidheart:burst", { onUse: useBurst });
+  registry.registerCustomComponent("voidheart:shield", { onUse: useShield });
+  registry.registerCustomComponent("voidheart:awakening", { onUse: useAwakening });
 });
 
-// Initialize energy for new players and regenerate 5 energy every second.
 system.runInterval(() => {
   for (const player of world.getAllPlayers()) {
     const energy = getEnergy(player);
     if (energy < MAX_ENERGY) {
-      player.setDynamicProperty(
-        ENERGY_PROPERTY,
-        Math.min(MAX_ENERGY, energy + REGEN_PER_SECOND)
-      );
+      player.setDynamicProperty(ENERGY_PROPERTY, Math.min(MAX_ENERGY, energy + 5));
     }
   }
-}, REGEN_INTERVAL_TICKS);
+}, 20);
