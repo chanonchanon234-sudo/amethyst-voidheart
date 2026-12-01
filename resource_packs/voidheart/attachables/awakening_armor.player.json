@@ -1,0 +1,30 @@
+{
+  "format_version": "1.20.30",
+  "minecraft:attachable": {
+    "description": {
+      "identifier": "voidheart:awakening_armor",
+      "materials": {
+        "default": "armor",
+        "enchanted": "armor_enchanted"
+      },
+      "textures": {
+        "default": "textures/models/armor/voidheart_armor",
+        "enchanted": "textures/misc/enchanted_item_glint"
+      },
+      "geometry": {
+        "default": "geometry.voidheart_armor"
+      },
+      "animations": {
+        "armor_controller": "controller.animation.voidheart_armor"
+      },
+      "scripts": {
+        "animate": [
+          "armor_controller"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.armor"
+      ]
+    }
+  }
+}
