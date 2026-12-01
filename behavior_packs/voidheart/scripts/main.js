@@ -9,7 +9,6 @@ const ENERGY_COSTS = {
 };
 const skillCooldowns = new Map();
 const activeAwakenings = new Map();
-const previousChestArmor = new Map();
 const AWAKENING_DURATION = 20 * 15;
 
 function getEnergy(player) {
@@ -129,25 +128,25 @@ function useAwakening(event) {
 
   try {
     const currentChest = equippable.getEquipment(EquipmentSlot.Chest);
-    previousChestArmor.set(player.id, currentChest ? currentChest.clone() : undefined);
+    if (currentChest) {
+      player.sendMessage("§d[VOIDHEART] §eกรุณาถอดเกราะอกเดิมก่อนเปิดร่างพลัง เพื่อป้องกันไอเทมสูญหาย");
+      return;
+    }
     const equipped = equippable.setEquipment(
       EquipmentSlot.Chest,
       new ItemStack("voidheart:awakening_armor", 1)
     );
     if (!equipped) {
-      previousChestArmor.delete(player.id);
       player.sendMessage("§d[VOIDHEART] §cสวมเกราะร่างพลังไม่สำเร็จ");
       return;
     }
   } catch {
-    previousChestArmor.delete(player.id);
     player.sendMessage("§d[VOIDHEART] §cเกิดข้อผิดพลาดขณะสวมเกราะร่างพลัง");
     return;
   }
 
   if (!spendEnergy(player, ENERGY_COSTS.awakening, "Voidheart Awakening")) {
-    try { equippable.setEquipment(EquipmentSlot.Chest, previousChestArmor.get(player.id)); } catch {}
-    previousChestArmor.delete(player.id);
+    try { equippable.setEquipment(EquipmentSlot.Chest, undefined); } catch {}
     return;
   }
   startCooldown(player, "awakening", 20 * 20);
@@ -211,11 +210,10 @@ system.runInterval(() => {
         if (equippable) {
           const current = equippable.getEquipment(EquipmentSlot.Chest);
           if (current?.typeId === "voidheart:awakening_armor") {
-            equippable.setEquipment(EquipmentSlot.Chest, previousChestArmor.get(player.id));
+            equippable.setEquipment(EquipmentSlot.Chest, undefined);
           }
         }
       } catch {}
-      previousChestArmor.delete(player.id);
       player.sendMessage("§5✧ VOIDHEART FORM §f— พลังตื่นรู้สิ้นสุดลงแล้ว");
       continue;
     }
