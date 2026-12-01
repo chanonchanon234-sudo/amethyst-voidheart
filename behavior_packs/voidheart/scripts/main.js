@@ -1,4 +1,4 @@
-import { system, world } from "@minecraft/server";
+import { system, world, ItemStack, EquipmentSlot } from "@minecraft/server";
 
 const ENERGY_PROPERTY = "voidheart:energy";
 const MAX_ENERGY = 100;
@@ -9,6 +9,8 @@ const ENERGY_COSTS = {
 };
 const skillCooldowns = new Map();
 const activeAwakenings = new Map();
+const previousChestArmor = new Map();
+const AWAKENING_DURATION = 20 * 15;
 
 function getEnergy(player) {
   const stored = player.getDynamicProperty(ENERGY_PROPERTY);
@@ -114,13 +116,46 @@ function useAwakening(event) {
   const player = event.source;
   if (!player || player.typeId !== "minecraft:player") return;
   if (!cooldownReady(player, "awakening")) return;
-  if (!spendEnergy(player, ENERGY_COSTS.awakening, "Voidheart Awakening")) return;
+  if (getEnergy(player) < ENERGY_COSTS.awakening) {
+    spendEnergy(player, ENERGY_COSTS.awakening, "Voidheart Awakening");
+    return;
+  }
+
+  const equippable = player.getComponent("minecraft:equippable");
+  if (!equippable) {
+    player.sendMessage("§d[VOIDHEART] §cไม่สามารถเรียกเกราะร่างพลังได้ในขณะนี้");
+    return;
+  }
+
+  try {
+    const currentChest = equippable.getEquipment(EquipmentSlot.Chest);
+    previousChestArmor.set(player.id, currentChest ? currentChest.clone() : undefined);
+    const equipped = equippable.setEquipment(
+      EquipmentSlot.Chest,
+      new ItemStack("voidheart:awakening_armor", 1)
+    );
+    if (!equipped) {
+      previousChestArmor.delete(player.id);
+      player.sendMessage("§d[VOIDHEART] §cสวมเกราะร่างพลังไม่สำเร็จ");
+      return;
+    }
+  } catch {
+    previousChestArmor.delete(player.id);
+    player.sendMessage("§d[VOIDHEART] §cเกิดข้อผิดพลาดขณะสวมเกราะร่างพลัง");
+    return;
+  }
+
+  if (!spendEnergy(player, ENERGY_COSTS.awakening, "Voidheart Awakening")) {
+    try { equippable.setEquipment(EquipmentSlot.Chest, previousChestArmor.get(player.id)); } catch {}
+    previousChestArmor.delete(player.id);
+    return;
+  }
   startCooldown(player, "awakening", 20 * 20);
 
-  player.addEffect("minecraft:speed", 20 * 15, { amplifier: 2, showParticles: true });
-  player.addEffect("minecraft:strength", 20 * 15, { amplifier: 1, showParticles: true });
-  player.addEffect("minecraft:resistance", 20 * 15, { amplifier: 1, showParticles: true });
-  activeAwakenings.set(player.id, system.currentTick + 20 * 15);
+  player.addEffect("minecraft:speed", AWAKENING_DURATION, { amplifier: 2, showParticles: true });
+  player.addEffect("minecraft:strength", AWAKENING_DURATION, { amplifier: 1, showParticles: true });
+  player.addEffect("minecraft:resistance", AWAKENING_DURATION, { amplifier: 1, showParticles: true });
+  activeAwakenings.set(player.id, system.currentTick + AWAKENING_DURATION);
   playCoreBurst(player);
   player.sendMessage("§d✦ VOIDHEART AWAKENING §f— สถานะตื่นรู้เริ่มทำงาน!");
 }
@@ -171,6 +206,17 @@ system.runInterval(() => {
     if (endTick === undefined) continue;
     if (system.currentTick >= endTick) {
       activeAwakenings.delete(player.id);
+      try {
+        const equippable = player.getComponent("minecraft:equippable");
+        if (equippable) {
+          const current = equippable.getEquipment(EquipmentSlot.Chest);
+          if (current?.typeId === "voidheart:awakening_armor") {
+            equippable.setEquipment(EquipmentSlot.Chest, previousChestArmor.get(player.id));
+          }
+        }
+      } catch {}
+      previousChestArmor.delete(player.id);
+      player.sendMessage("§5✧ VOIDHEART FORM §f— พลังตื่นรู้สิ้นสุดลงแล้ว");
       continue;
     }
     spawnAwakeningAura(player);
