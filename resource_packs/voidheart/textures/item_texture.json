@@ -1,21 +1,11 @@
 {
-  "resource_pack_name": "amethyst_voidheart",
-  "texture_name": "atlas.items",
-  "texture_data": {
-    "voidheart_core": {
-      "textures": "textures/items/voidheart_core"
-    },
-    "voidheart_burst": {
-      "textures": "textures/items/voidheart_core"
-    },
-    "amethyst_shield": {
-      "textures": "textures/items/voidheart_core"
-    },
-    "voidheart_awakening": {
-      "textures": "textures/items/voidheart_core"
-    },
-    "voidheart_armor": {
-      "textures": "textures/models/armor/voidheart_armor"
-    }
+  "resource_pack_name":"amethyst_voidheart",
+  "texture_name":"atlas.items",
+  "texture_data":{
+    "voidheart_core":{"textures":"textures/items/voidheart_core"},
+    "voidheart_burst":{"textures":"textures/items/voidheart_burst"},
+    "amethyst_shield":{"textures":"textures/items/amethyst_shield"},
+    "voidheart_awakening":{"textures":"textures/items/voidheart_awakening"},
+    "voidheart_armor":{"textures":"textures/items/voidheart_armor_icon"}
   }
 }

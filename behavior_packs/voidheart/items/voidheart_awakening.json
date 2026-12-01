@@ -1,36 +1,17 @@
 {
-  "format_version": "1.26.30",
-  "minecraft:item": {
-    "description": {
-      "identifier": "voidheart:voidheart_awakening",
-      "menu_category": {
-        "category": "equipment"
-      }
-    },
-    "components": {
-      "minecraft:display_name": {
-        "value": "Voidheart Awakening"
-      },
-      "minecraft:icon": {
-        "textures": {
-          "default": "voidheart_core"
-        }
-      },
-      "minecraft:max_stack_size": 1,
-      "minecraft:glint": true,
-      "minecraft:hand_equipped": true,
-      "minecraft:use_modifiers": {
-        "use_duration": 0.1,
-        "movement_modifier": 1
-      },
-      "minecraft:use_animation": "spyglass",
-      "minecraft:cooldown": {
-        "category": "voidheart_awakening",
-        "duration": 20
-      },
-      "minecraft:custom_components": {
-        "voidheart:awakening": {}
-      }
+  "format_version":"1.26.60",
+  "minecraft:item":{
+    "description":{"identifier":"voidheart:voidheart_awakening","menu_category":{"category":"equipment"}},
+    "components":{
+      "minecraft:display_name":{"value":"item.voidheart:voidheart_awakening"},
+      "minecraft:icon":"voidheart_awakening",
+      "minecraft:max_stack_size":1,
+      "minecraft:glint":true,
+      "minecraft:hand_equipped":true,
+      "minecraft:use_modifiers":{"use_duration":0.1,"movement_modifier":1},
+      "minecraft:use_animation":"spyglass",
+      "minecraft:cooldown":{"category":"voidheart_awakening","duration":20},
+      "voidheart:awakening":{}
     }
   }
 }
