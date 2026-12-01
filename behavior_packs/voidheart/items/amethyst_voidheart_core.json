@@ -1,5 +1,5 @@
 {
-  "format_version": "1.21.0",
+  "format_version": "1.26.30",
   "minecraft:item": {
     "description": {
       "identifier": "voidheart:amethyst_voidheart_core",
@@ -22,8 +22,14 @@
       "minecraft:allow_off_hand": true,
       "minecraft:cooldown": {
         "category": "voidheart_core",
-        "duration": 1.0
-      }
+        "duration": 12
+      },
+      "minecraft:use_modifiers": {
+        "use_duration": 0.1,
+        "movement_modifier": 1
+      },
+      "minecraft:use_animation": "spyglass",
+      "voidheart:activate_core": {}
     }
   }
 }
