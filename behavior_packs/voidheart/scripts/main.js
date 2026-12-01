@@ -1,22 +1,36 @@
-import { system } from "@minecraft/server";
+import { system, world } from "@minecraft/server";
 
 const CORE_COMPONENT_ID = "voidheart:activate_core";
-const COOLDOWN_TICKS = 20 * 12;
-const cooldownPlayers = new Set();
+const ENERGY_PROPERTY = "voidheart:energy";
+const MAX_ENERGY = 100;
+const ENERGY_COST = 25;
+const REGEN_PER_SECOND = 5;
+const REGEN_INTERVAL_TICKS = 20;
+
+function getEnergy(player) {
+  const stored = player.getDynamicProperty(ENERGY_PROPERTY);
+  if (typeof stored !== "number") {
+    player.setDynamicProperty(ENERGY_PROPERTY, MAX_ENERGY);
+    return MAX_ENERGY;
+  }
+  return Math.max(0, Math.min(MAX_ENERGY, stored));
+}
 
 function activateVoidheart(event) {
   const player = event.source;
   if (!player || player.typeId !== "minecraft:player") return;
 
-  if (cooldownPlayers.has(player.id)) {
-    player.sendMessage("§d[Voidheart] §7แกนคริสตัลกำลังฟื้นพลัง...");
+  const energy = getEnergy(player);
+  if (energy < ENERGY_COST) {
+    player.sendMessage(
+      `§d[VOIDHEART] §cพลังงานไม่เพียงพอ §7(${energy}/${MAX_ENERGY})`
+    );
     return;
   }
 
-  cooldownPlayers.add(player.id);
-  system.runTimeout(() => cooldownPlayers.delete(player.id), COOLDOWN_TICKS);
+  const remaining = energy - ENERGY_COST;
+  player.setDynamicProperty(ENERGY_PROPERTY, remaining);
 
-  // Temporary support effects: improved movement and protection.
   player.addEffect("minecraft:speed", 20 * 8, {
     amplifier: 1,
     showParticles: true
@@ -36,7 +50,10 @@ function activateVoidheart(event) {
     volume: 0.8,
     pitch: 1.2
   });
-  player.sendMessage("§d✦ AMETHYST VOIDHEART §f— แกนคริสตัลตอบสนองแล้ว!");
+
+  player.sendMessage(
+    `§d✦ AMETHYST VOIDHEART §f— ปลดปล่อยพลังแล้ว §7พลังงาน: ${remaining}/${MAX_ENERGY}`
+  );
 }
 
 system.beforeEvents.startup.subscribe((event) => {
@@ -44,3 +61,16 @@ system.beforeEvents.startup.subscribe((event) => {
     onUse: activateVoidheart
   });
 });
+
+// Initialize energy for new players and regenerate 5 energy every second.
+system.runInterval(() => {
+  for (const player of world.getAllPlayers()) {
+    const energy = getEnergy(player);
+    if (energy < MAX_ENERGY) {
+      player.setDynamicProperty(
+        ENERGY_PROPERTY,
+        Math.min(MAX_ENERGY, energy + REGEN_PER_SECOND)
+      );
+    }
+  }
+}, REGEN_INTERVAL_TICKS);
