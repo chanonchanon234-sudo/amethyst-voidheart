@@ -1,0 +1,45 @@
+name: Build and validate AMETHYST VOIDHEART
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  validate-and-package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Validate JSON files
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          files = list(Path("behavior_packs").rglob("*.json")) + list(Path("resource_packs").rglob("*.json"))
+          for path in files:
+              json.loads(path.read_text(encoding="utf-8"))
+          print(f"Validated {len(files)} JSON files")
+          PY
+      - name: Validate Awakening assets exist
+        run: |
+          test -f behavior_packs/voidheart/items/awakening_armor.json
+          test -f resource_packs/voidheart/attachables/awakening_armor.player.json
+          test -f resource_packs/voidheart/models/entity/voidheart_armor.geo.json
+          test -f resource_packs/voidheart/textures/models/armor/voidheart_armor.png
+          test -f resource_packs/voidheart/animations/voidheart.animation.json
+          test -f resource_packs/voidheart/animation_controllers/voidheart.animation_controllers.json
+      - name: Package Behavior and Resource packs
+        run: |
+          mkdir -p dist
+          cd behavior_packs
+          zip -qr ../dist/AMETHYST-VOIDHEART-BP.mcpack voidheart
+          cd ../resource_packs
+          zip -qr ../dist/AMETHYST-VOIDHEART-RP.mcpack voidheart
+          cd ../dist
+          zip -q AMETHYST-VOIDHEART.mcaddon AMETHYST-VOIDHEART-BP.mcpack AMETHYST-VOIDHEART-RP.mcpack
+      - name: Upload installable add-on
+        uses: actions/upload-artifact@v4
+        with:
+          name: AMETHYST-VOIDHEART-mcaddon
+          path: dist/AMETHYST-VOIDHEART.mcaddon
+          if-no-files-found: error
