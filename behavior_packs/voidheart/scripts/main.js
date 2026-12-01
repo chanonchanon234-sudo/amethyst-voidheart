@@ -8,6 +8,7 @@ const ENERGY_COSTS = {
   awakening: 60
 };
 const skillCooldowns = new Map();
+const activeAwakenings = new Map();
 
 function getEnergy(player) {
   const stored = player.getDynamicProperty(ENERGY_PROPERTY);
@@ -42,8 +43,32 @@ function useCooldown(player, key, ticks) {
 
 function playCoreBurst(player) {
   const p = player.location;
-  player.dimension.spawnParticle("minecraft:totem_particle", { x: p.x, y: p.y + 1, z: p.z });
-  player.playSound("random.orb", { volume: 1, pitch: 0.8 });
+  try {
+    player.dimension.spawnParticle("minecraft:totem_particle", { x: p.x, y: p.y + 1, z: p.z });
+  } catch {}
+  try {
+    player.playSound("random.orb", { volume: 1, pitch: 0.8 });
+  } catch {}
+}
+
+function spawnAwakeningAura(player) {
+  const p = player.location;
+  const tick = system.currentTick;
+  const radius = 1.15;
+  for (let i = 0; i < 8; i++) {
+    const angle = (Math.PI * 2 * i / 8) + tick * 0.035;
+    const point = {
+      x: p.x + Math.cos(angle) * radius,
+      y: p.y + 0.15 + Math.sin(tick * 0.08 + i) * 0.12,
+      z: p.z + Math.sin(angle) * radius
+    };
+    try {
+      player.dimension.spawnParticle("minecraft:totem_particle", point);
+    } catch {}
+  }
+  try {
+    player.dimension.spawnParticle("minecraft:totem_particle", { x: p.x, y: p.y + 1.2, z: p.z });
+  } catch {}
 }
 
 function useBurst(event) {
@@ -89,6 +114,7 @@ function useAwakening(event) {
   player.addEffect("minecraft:speed", 20 * 15, { amplifier: 2, showParticles: true });
   player.addEffect("minecraft:strength", 20 * 15, { amplifier: 1, showParticles: true });
   player.addEffect("minecraft:resistance", 20 * 15, { amplifier: 1, showParticles: true });
+  activeAwakenings.set(player.id, system.currentTick + 20 * 15);
   playCoreBurst(player);
   player.sendMessage("§d✦ VOIDHEART AWAKENING §f— สถานะตื่นรู้เริ่มทำงาน!");
 }
@@ -124,3 +150,16 @@ system.runInterval(() => {
     }
   }
 }, 20);
+
+// Visual aura while Awakening is active: a rotating purple particle ring.
+system.runInterval(() => {
+  for (const player of world.getAllPlayers()) {
+    const endTick = activeAwakenings.get(player.id);
+    if (endTick === undefined) continue;
+    if (system.currentTick >= endTick) {
+      activeAwakenings.delete(player.id);
+      continue;
+    }
+    spawnAwakeningAura(player);
+  }
+}, 4);
