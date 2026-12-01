@@ -3,9 +3,9 @@
 ## ระยะที่ 1 — โครงสร้างและความเข้ากันได้
 - [x] ตรวจสอบการเชื่อมต่อ GitHub
 - [x] จัดทำ README โครงการ
-- [ ] ยืนยันเลขเวอร์ชัน Minecraft Bedrock เป้าหมาย
-- [ ] กำหนด min_engine_version และ Script API ที่รองรับ
-- [ ] สร้าง Behavior Pack และ Resource Pack พร้อม manifest
+- [x] ยืนยันเลขเวอร์ชัน Minecraft Bedrock เป้าหมาย: 26.60 (มือถือ)
+- [x] กำหนด min_engine_version ของแพ็กเป็น [1, 26, 60]; Script API จะกำหนดเมื่อเริ่มใช้สคริปต์
+- [x] สร้าง manifest ของ Behavior Pack และ Resource Pack
 
 ## ระยะที่ 2 — แกนระบบคริสตัล
 - ไอเทม Amethyst Voidheart Core
