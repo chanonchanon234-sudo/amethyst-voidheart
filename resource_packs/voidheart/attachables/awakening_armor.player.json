@@ -15,7 +15,8 @@
         "default": "geometry.voidheart_armor"
       },
       "animations": {
-        "armor_controller": "controller.animation.voidheart_armor"
+        "armor_controller": "controller.animation.voidheart_armor",
+        "idle": "animation.voidheart_armor.idle"
       },
       "scripts": {
         "animate": [
