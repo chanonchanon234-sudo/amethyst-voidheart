@@ -13,6 +13,9 @@
     },
     "voidheart_awakening": {
       "textures": "textures/items/voidheart_core"
+    },
+    "voidheart_armor": {
+      "textures": "textures/models/armor/voidheart_armor"
     }
   }
 }
