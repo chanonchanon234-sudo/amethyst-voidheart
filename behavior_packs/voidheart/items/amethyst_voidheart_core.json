@@ -22,14 +22,16 @@
       "minecraft:allow_off_hand": true,
       "minecraft:cooldown": {
         "category": "voidheart_core",
-        "duration": 12
+        "duration": 2
       },
       "minecraft:use_modifiers": {
         "use_duration": 0.1,
         "movement_modifier": 1
       },
       "minecraft:use_animation": "spyglass",
-      "voidheart:activate_core": {}
+      "minecraft:custom_components": {
+        "voidheart:activate_core": {}
+      }
     }
   }
 }
