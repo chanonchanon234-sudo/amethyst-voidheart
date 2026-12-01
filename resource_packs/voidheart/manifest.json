@@ -4,17 +4,11 @@
     "name": "AMETHYST VOIDHEART - Resource Pack",
     "description": "โมเดล เท็กซ์เจอร์ เสียง และแอนิเมชันคริสตัลม่วง",
     "uuid": "a1c6e2f4-7d38-4b90-9e51-3f6a8c2d0b74",
-    "version": [1, 0, 0],
+    "version": [1, 0, 1],
     "min_engine_version": [1, 26, 60]
   },
   "modules": [
-    {
-      "type": "resources",
-      "uuid": "c2d8f4a6-1b73-4e90-b5c2-7d9f3a1e6b84",
-      "version": [1, 0, 0]
-    }
+    {"type":"resources","uuid":"c2d8f4a6-1b73-4e90-b5c2-7d9f3a1e6b84","version":[1,0,1]}
   ],
-  "metadata": {
-    "product_type": "addon"
-  }
+  "metadata":{"product_type":"addon"}
 }
